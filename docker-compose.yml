@@ -1,0 +1,48 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: terratrack
+      POSTGRES_USER: terratrack
+      POSTGRES_PASSWORD: terratrack
+    ports:
+      - "5432:5432"
+    volumes:
+      - terratrack-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U terratrack -d terratrack"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+asyncpg://terratrack:terratrack@db:5432/terratrack
+      DATABASE_SYNC_URL: postgresql+psycopg://terratrack:terratrack@db:5432/terratrack
+      API_BASE_URL: http://localhost:8000
+      CORS_ORIGINS: http://localhost:8000,http://localhost:5173
+      REPORT_STORAGE_PATH: /app/var/reports
+      APP_ENV: development
+      JWT_SECRET: local-development-secret-change-before-production
+      ADMIN_EMAIL: admin@example.com
+      ADMIN_PASSWORD: admin-change-me
+      DEVICE_REGISTRATION_TOKEN: registration-change-me
+      SCHEDULER_ENABLED: "true"
+      SIMULATION_MODE_ENABLED: "true"
+    ports:
+      - "8000:8000"
+    volumes:
+      - terratrack-reports:/app/var/reports
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  terratrack-db:
+  terratrack-reports:
