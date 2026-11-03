@@ -1,57 +1,77 @@
+
 databases:
   - name: terratrack-db
     databaseName: terratrack
     user: terratrack
-    plan: basic-256mb
+    plan: free
     postgresMajorVersion: "16"
 
 services:
   - type: web
     name: terratrack
     runtime: docker
-    plan: starter
+    plan: free
     dockerfilePath: ./Dockerfile
     healthCheckPath: /ready
+
     envVars:
       - key: APP_ENV
         value: production
+
       - key: DATABASE_URL
         fromDatabase:
           name: terratrack-db
           property: connectionString
+
       - key: DATABASE_SYNC_URL
         fromDatabase:
           name: terratrack-db
           property: connectionString
+
       - key: JWT_SECRET
         generateValue: true
+
       - key: ADMIN_EMAIL
         sync: false
+
       - key: ADMIN_PASSWORD
         sync: false
+
       - key: DEVICE_REGISTRATION_TOKEN
         sync: false
+
       - key: API_BASE_URL
         sync: false
+
       - key: CORS_ORIGINS
         sync: false
+
       - key: REPORT_TIMEZONE
         value: Asia/Kolkata
+
       - key: REPORT_TIME
         value: "23:55"
+
       - key: REPORT_STORAGE_BACKEND
         value: s3
+
       - key: S3_ENDPOINT_URL
         sync: false
+
       - key: S3_BUCKET
         sync: false
+
       - key: S3_REGION
         sync: false
+
       - key: S3_ACCESS_KEY_ID
         sync: false
+
       - key: S3_SECRET_ACCESS_KEY
         sync: false
+
       - key: SCHEDULER_ENABLED
         value: "true"
+
       - key: SIMULATION_MODE_ENABLED
         value: "false"
