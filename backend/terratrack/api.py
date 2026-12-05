@@ -419,11 +419,15 @@ async def analytics_overview(
     active = int(await db.scalar(select(func.count(Device.id)).where(Device.last_communication >= utc_now() - timedelta(minutes=5), *device_scope)) or 0)
     critical = int(await db.scalar(select(func.count(PotholeCluster.id)).where(PotholeCluster.severity == "critical", *cluster_scope)) or 0)
     today_events = int(await db.scalar(select(func.count(SensorEvent.id)).where(SensorEvent.observed_at >= today_start, *event_scope)) or 0)
+    # Build the bucket expression once. Creating func.date_trunc("day", ...) three times
+    # produces three different bind parameters ($1, $3, $4), so PostgreSQL cannot tell that
+    # the SELECT and GROUP BY expressions are identical and raises a GROUP BY error (HTTP 500).
+    day_bucket = func.date_trunc("day", SensorEvent.observed_at)
     day_rows = (await db.execute(
-        select(func.date_trunc("day", SensorEvent.observed_at), func.count(SensorEvent.id))
+        select(day_bucket, func.count(SensorEvent.id))
         .where(SensorEvent.observed_at >= utc_now() - timedelta(days=30), *event_scope)
-        .group_by(func.date_trunc("day", SensorEvent.observed_at))
-        .order_by(func.date_trunc("day", SensorEvent.observed_at))
+        .group_by(day_bucket)
+        .order_by(day_bucket)
     )).all()
     severity_rows = (await db.execute(
         select(ProcessedEvent.severity, func.count(ProcessedEvent.id))
