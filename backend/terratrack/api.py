@@ -153,6 +153,36 @@ async def admin_register_device(
     return await _register_device(payload, db)
 
 
+@admin_router.post("/devices/{device_id}/rotate-key")
+async def rotate_device_api_key(
+    device_id: str,
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> dict[str, str]:
+    """Generate a new API key for an existing device.
+
+    The old key becomes invalid immediately after this transaction commits.
+    The new key is returned only in this response.
+    """
+    device = await db.scalar(
+        select(Device).where(Device.device_id == device_id)
+    )
+
+    if device is None:
+        raise HTTPException(status_code=404, detail="Device not found")
+
+    api_key = new_device_key()
+    device.api_key_hash = hash_secret(api_key)
+    device.api_key_prefix = api_key[:16]
+
+    await db.commit()
+
+    return {
+        "device_id": device.device_id,
+        "api_key": api_key,
+        "message": "Store this key securely. It will only be shown once.",
+    }
+
+
 async def _ingest_event(
     payload: EventIngestRequest,
     device: Device,
