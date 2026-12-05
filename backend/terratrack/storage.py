@@ -1,6 +1,9 @@
+import logging
 from pathlib import Path
 
 from .config import Settings
+
+logger = logging.getLogger(__name__)
 
 
 class ReportStorage:
@@ -59,3 +62,16 @@ class ReportStorage:
 
 def get_storage(settings: Settings) -> ReportStorage:
     return ReportStorage(settings)
+
+
+def get_optional_storage(settings: Settings) -> "ReportStorage | None":
+    """Return storage, or None when it is misconfigured (e.g. S3 variables missing).
+
+    Reports are then still created and their PDF/CSV files are rendered on demand
+    from the stored report data, so the Reports page keeps working.
+    """
+    try:
+        return ReportStorage(settings)
+    except Exception:
+        logger.exception("report storage unavailable; falling back to on-demand rendering")
+        return None
