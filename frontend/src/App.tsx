@@ -199,7 +199,7 @@ function ReportsPage(): JSX.Element {
       <div><p className=\"eyebrow\">AUTOMATED BRIEFINGS</p><h2>Reports</h2><p className=\"muted\">Cloud-generated road summaries from actual stored observations.</p></div>
       <div className=\"report-header-actions\">
         <button className=\"primary-button report-day-button\" onClick={() => void generateTodayReport()} disabled={generating}>
-          {generating ? \"Generating?\" : \"Get today's report\"} <span>?</span>
+          {generating ? \"Generating...\" : \"Get today's report\"} <span>?</span>
         </button>
         <div className=\"segmented\"><button className={type === \"daily\" ? \"active\" : \"\"} onClick={() => setType(\"daily\")}>Daily</button><button className={type === \"weekly\" ? \"active\" : \"\"} onClick={() => setType(\"weekly\")}>Weekly</button><button className={type === \"monthly\" ? \"active\" : \"\"} onClick={() => setType(\"monthly\")}>Monthly</button></div>
       </div>
