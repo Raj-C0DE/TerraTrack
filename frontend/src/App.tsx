@@ -199,13 +199,13 @@ function ReportsPage(): JSX.Element {
       <div><p className=\"eyebrow\">AUTOMATED BRIEFINGS</p><h2>Reports</h2><p className=\"muted\">Cloud-generated road summaries from actual stored observations.</p></div>
       <div className=\"report-header-actions\">
         <button className=\"primary-button report-day-button\" onClick={() => void generateTodayReport()} disabled={generating}>
-          {generating ? \"Generating...\" : \"Get today's report\"} <span>?</span>
+          {generating ? \"Generating...\" : \"Get today's report\"} <span>↓</span>
         </button>
         <div className=\"segmented\"><button className={type === \"daily\" ? \"active\" : \"\"} onClick={() => setType(\"daily\")}>Daily</button><button className={type === \"weekly\" ? \"active\" : \"\"} onClick={() => setType(\"weekly\")}>Weekly</button><button className={type === \"monthly\" ? \"active\" : \"\"} onClick={() => setType(\"monthly\")}>Monthly</button></div>
       </div>
     </div>
     {error && <div className=\"error-banner\">{error}</div>}
-    <article className=\"panel report-list\">{reports.map((report) => <div className=\"report-row\" key={report.id}><div className=\"report-date\"><span>{new Date(report.period_start).toLocaleDateString([], { month: \"short\" })}</span><strong>{new Date(report.period_start).getDate()}</strong></div><div><strong>{report.period_type} road report</strong><small>{report.total_events} events ? {report.total_clusters} clusters ? generated {formatDate(report.generated_at)}</small></div><div className=\"report-actions\"><a href={api.downloadUrl(report.id, \"csv\")}>CSV ?</a><a className=\"primary-small\" href={api.downloadUrl(report.id, \"pdf\")}>PDF ?</a></div></div>)}{!reports.length && <EmptyState label=\"No reports generated for this period yet.\" />}</article>
+    <article className=\"panel report-list\">{reports.map((report) => <div className=\"report-row\" key={report.id}><div className=\"report-date\"><span>{new Date(report.period_start).toLocaleDateString([], { month: \"short\" })}</span><strong>{new Date(report.period_start).getDate()}</strong></div><div><strong>{report.period_type} road report</strong><small>{report.total_events} events · {report.total_clusters} clusters · generated {formatDate(report.generated_at)}</small></div><div className=\"report-actions\"><a href={api.downloadUrl(report.id, \"csv\")}>CSV ↓</a><a className=\"primary-small\" href={api.downloadUrl(report.id, \"pdf\")}>PDF ↓</a></div></div>)}{!reports.length && <EmptyState label=\"No reports generated for this period yet.\" />}</article>
   </div>;
 }
 
