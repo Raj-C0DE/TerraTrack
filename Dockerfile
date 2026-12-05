@@ -8,6 +8,7 @@ RUN npm run build
 
 FROM python:3.12-slim AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+ENV PYTHONPATH=/app/backend
 WORKDIR /app
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl \
