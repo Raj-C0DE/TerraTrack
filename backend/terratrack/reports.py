@@ -1,5 +1,6 @@
 import csv
 import io
+import logging
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -15,6 +16,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from .config import Settings
 from .models import Device, PotholeCluster, ProcessedEvent, Report, SensorEvent
 from .storage import ReportStorage
+
+logger = logging.getLogger(__name__)
 
 
 def local_zone(settings: Settings) -> ZoneInfo:
@@ -113,7 +116,7 @@ async def build_report(
     period_start: datetime,
     period_end: datetime,
     settings: Settings,
-    storage: ReportStorage,
+    storage: ReportStorage | None,
 ) -> Report:
     existing = await db.scalar(
         select(Report).where(Report.period_type == period_type, Report.period_start == period_start)
@@ -179,11 +182,17 @@ async def build_report(
     db.add(report)
     await db.flush()
 
-    pdf = render_pdf(report)
-    csv_data = render_csv(report)
-    prefix = f"reports/{period_type}/{period_start.date().isoformat()}-{report.id}"
-    report.pdf_key = storage.save(f"{prefix}.pdf", pdf, "application/pdf")
-    report.csv_key = storage.save(f"{prefix}.csv", csv_data, "text/csv")
+    # Files are a cache only: if storage is missing or fails, the report row is still
+    # kept and the PDF/CSV are rendered on demand from report.metrics at download time.
+    if storage is not None:
+        try:
+            prefix = f"reports/{period_type}/{period_start.date().isoformat()}-{report.id}"
+            report.pdf_key = storage.save(f"{prefix}.pdf", render_pdf(report), "application/pdf")
+            report.csv_key = storage.save(f"{prefix}.csv", render_csv(report), "text/csv")
+        except Exception:
+            logger.exception("could not store report files; they will be rendered on demand")
+            report.pdf_key = None
+            report.csv_key = None
     return report
 
 
