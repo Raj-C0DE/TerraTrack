@@ -172,13 +172,12 @@ export const api = {
 
   // Generate a daily, weekly or monthly report.
   generateReport: (period_type: ReportPeriod, anchor?: string) =>
-    request<Report>("/api/v1/admin/reports/generate", {
-      method: "POST",
-      body: JSON.stringify({
-        period_type,
-        ...(anchor ? { anchor } : {}),
-      }),
-    }),
+    request<Report>(
+      `/api/v1/admin/reports/generate?period_type=${encodeURIComponent(period_type)}${
+        anchor ? `&anchor=${encodeURIComponent(anchor)}` : ""
+      }`,
+      { method: "POST" }
+    ),
 
   settings: () =>
     request<Settings>("/api/v1/admin/settings"),
